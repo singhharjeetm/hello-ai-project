@@ -1,0 +1,646 @@
+openapi: 3.0.3
+info:
+  title: Billing API
+  version: 1.0.0
+  description: API for managing billing operations including invoices and payments
+servers:
+  - url: https://api.example.com/v1
+    description: Production server
+  - url: https://staging.api.example.com/v1
+    description: Staging server
+paths:
+  /invoices:
+    get:
+      summary: List invoices
+      description: Retrieve a list of invoices with optional filtering
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [draft, sent, paid, overdue, cancelled]
+          description: Filter by invoice status
+        - name: customer_id
+          in: query
+          schema:
+            type: string
+          description: Filter by customer ID
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          description: Number of invoices to return
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+          description: Number of invoices to skip
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  invoices:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Invoice'
+                  total:
+                    type: integer
+                    description: Total number of invoices
+                  limit:
+                    type: integer
+                  offset:
+                    type: integer
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    post:
+      summary: Create a new invoice
+      description: Create a new invoice for a customer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvoiceCreate'
+      responses:
+        '201':
+          description: Invoice created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /invoices/{invoice_id}:
+    get:
+      summary: Get invoice details
+      description: Retrieve details of a specific invoice
+      parameters:
+        - name: invoice_id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The ID of the invoice
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      summary: Update invoice
+      description: Update an existing invoice
+      parameters:
+        - name: invoice_id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The ID of the invoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvoiceUpdate'
+      responses:
+        '200':
+          description: Invoice updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      summary: Delete invoice
+      description: Delete an invoice (only if in draft status)
+      parameters:
+        - name: invoice_id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The ID of the invoice
+      responses:
+        '204':
+          description: Invoice deleted successfully
+        '400':
+          description: Cannot delete invoice (not in draft status)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /payments:
+    get:
+      summary: List payments
+      description: Retrieve a list of payments
+      parameters:
+        - name: invoice_id
+          in: query
+          schema:
+            type: string
+          description: Filter by invoice ID
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, completed, failed, refunded]
+          description: Filter by payment status
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          description: Number of payments to return
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+          description: Number of payments to skip
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  payments:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Payment'
+                  total:
+                    type: integer
+                    description: Total number of payments
+                  limit:
+                    type: integer
+                  offset:
+                    type: integer
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    post:
+      summary: Process a payment
+      description: Process a payment for an invoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentCreate'
+      responses:
+        '201':
+          description: Payment processed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          description: Payment required (insufficient funds, etc.)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /customers:
+    get:
+      summary: List customers
+      description: Retrieve a list of customers
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          description: Number of customers to return
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+          description: Number of customers to skip
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  customers:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Customer'
+                  total:
+                    type: integer
+                    description: Total number of customers
+                  limit:
+                    type: integer
+                  offset:
+                    type: integer
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    post:
+      summary: Create a customer
+      description: Create a new customer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerCreate'
+      responses:
+        '201':
+          description: Customer created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+components:
+  schemas:
+    Invoice:
+      type: object
+      required:
+        - id
+        - customer_id
+        - amount
+        - currency
+        - status
+        - created_at
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the invoice
+        customer_id:
+          type: string
+          description: ID of the customer
+        amount:
+          type: number
+          format: float
+          description: Total amount of the invoice
+        currency:
+          type: string
+          description: Currency code (e.g., USD, EUR)
+        status:
+          type: string
+          enum: [draft, sent, paid, overdue, cancelled]
+          description: Current status of the invoice
+        description:
+          type: string
+          description: Description of the invoice
+        due_date:
+          type: string
+          format: date
+          description: Due date for payment
+        created_at:
+          type: string
+          format: date-time
+          description: Creation timestamp
+        updated_at:
+          type: string
+          format: date-time
+          description: Last update timestamp
+        line_items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LineItem'
+          description: List of line items on the invoice
+    InvoiceCreate:
+      type: object
+      required:
+        - customer_id
+        - amount
+        - currency
+      properties:
+        customer_id:
+          type: string
+          description: ID of the customer
+        amount:
+          type: number
+          format: float
+          description: Total amount of the invoice
+        currency:
+          type: string
+          description: Currency code (e.g., USD, EUR)
+        description:
+          type: string
+          description: Description of the invoice
+        due_date:
+          type: string
+          format: date
+          description: Due date for payment
+        line_items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LineItemCreate'
+          description: List of line items on the invoice
+    InvoiceUpdate:
+      type: object
+      properties:
+        amount:
+          type: number
+          format: float
+          description: Total amount of the invoice
+        currency:
+          type: string
+          description: Currency code (e.g., USD, EUR)
+        description:
+          type: string
+          description: Description of the invoice
+        due_date:
+          type: string
+          format: date
+          description: Due date for payment
+        status:
+          type: string
+          enum: [draft, sent, paid, overdue, cancelled]
+          description: Current status of the invoice
+        line_items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LineItemCreate'
+          description: List of line items on the invoice
+    LineItem:
+      type: object
+      required:
+        - description
+        - quantity
+        - unit_price
+        - amount
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the line item
+        description:
+          type: string
+          description: Description of the line item
+        quantity:
+          type: number
+          format: float
+          description: Quantity of the item
+        unit_price:
+          type: number
+          format: float
+          description: Price per unit
+        amount:
+          type: number
+          format: float
+          description: Total amount for this line item
+    LineItemCreate:
+      type: object
+      required:
+        - description
+        - quantity
+        - unit_price
+      properties:
+        description:
+          type: string
+          description: Description of the line item
+        quantity:
+          type: number
+          format: float
+          description: Quantity of the item
+        unit_price:
+          type: number
+          format: float
+          description: Price per unit
+    Payment:
+      type: object
+      required:
+        - id
+        - invoice_id
+        - amount
+        - currency
+        - status
+        - created_at
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the payment
+        invoice_id:
+          type: string
+          description: ID of the associated invoice
+        amount:
+          type: number
+          format: float
+          description: Amount paid
+        currency:
+          type: string
+          description: Currency code (e.g., USD, EUR)
+        status:
+          type: string
+          enum: [pending, completed, failed, refunded]
+          description: Status of the payment
+        payment_method:
+          type: string
+          description: Payment method used (e.g., credit_card, bank_transfer)
+        transaction_id:
+          type: string
+          description: External transaction ID
+        created_at:
+          type: string
+          format: date-time
+          description: Creation timestamp
+        updated_at:
+          type: string
+          format: date-time
+          description: Last update timestamp
+    PaymentCreate:
+      type: object
+      required:
+        - invoice_id
+        - amount
+        - currency
+        - payment_method
+      properties:
+        invoice_id:
+          type: string
+          description: ID of the invoice to pay
+        amount:
+          type: number
+          format: float
+          description: Amount to pay
+        currency:
+          type: string
+          description: Currency code (e.g., USD, EUR)
+        payment_method:
+          type: string
+          description: Payment method (e.g., credit_card, bank_transfer)
+        payment_details:
+          type: object
+          description: Additional payment details (e.g., card info, bank details)
+    Customer:
+      type: object
+      required:
+        - id
+        - name
+        - email
+        - created_at
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the customer
+        name:
+          type: string
+          description: Customer name
+        email:
+          type: string
+          format: email
+          description: Customer email address
+        phone:
+          type: string
+          description: Customer phone number
+        address:
+          $ref: '#/components/schemas/Address'
+        created_at:
+          type: string
+          format: date-time
+          description: Creation timestamp
+        updated_at:
+          type: string
+          format: date-time
+          description: Last update timestamp
+    CustomerCreate:
+      type: object
+      required:
+        - name
+        - email
+      properties:
+        name:
+          type: string
+          description: Customer name
+        email:
+          type: string
+          format: email
+          description: Customer email address
+        phone:
+          type: string
+          description: Customer phone number
+        address:
+          $ref: '#/components/schemas/Address'
+    Address:
+      type: object
+      properties:
+        street:
+          type: string
+          description: Street address
+        city:
+          type: string
+          description: City
+        state:
+          type: string
+          description: State or province
+        postal_code:
+          type: string
+          description: Postal or ZIP code
+        country:
+          type: string
+          description: Country
+    Error:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          description: Error message
+        code:
+          type: string
+          description: Error code
+        details:
+          type: object
+          description: Additional error details
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+security:
+  - BearerAuth: []
