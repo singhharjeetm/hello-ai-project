@@ -73,6 +73,29 @@ paths:
                     type: integer
                   offset:
                     type: integer
+              examples:
+                sample:
+                  summary: A page of invoices
+                  value:
+                    invoices:
+                      - id: inv_0001
+                        customer_id: cust_1234
+                        amount: 150.00
+                        currency: USD
+                        status: sent
+                        description: "Consulting services - February"
+                        due_date: "2026-04-30"
+                        created_at: "2026-03-01T10:00:00Z"
+                        updated_at: "2026-03-02T12:00:00Z"
+                        line_items:
+                          - id: li_1
+                            description: "Hourly work"
+                            quantity: 10
+                            unit_price: 15.0
+                            amount: 150.0
+                    total: 1
+                    limit: 20
+                    offset: 0
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -88,6 +111,19 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/InvoiceCreate'
+            examples:
+              create-invoice:
+                summary: Create an invoice example
+                value:
+                  customer_id: cust_1234
+                  amount: 150.00
+                  currency: USD
+                  description: "Consulting services - February"
+                  due_date: "2026-04-30"
+                  line_items:
+                    - description: "Hourly work"
+                      quantity: 10
+                      unit_price: 15.0
       responses:
         '201':
           description: Invoice created successfully
@@ -95,6 +131,25 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Invoice'
+              examples:
+                created:
+                  summary: Created invoice
+                  value:
+                    id: inv_0002
+                    customer_id: cust_1234
+                    amount: 150.00
+                    currency: USD
+                    status: draft
+                    description: "Consulting services - March"
+                    due_date: "2026-05-30"
+                    created_at: "2026-03-15T09:00:00Z"
+                    updated_at: "2026-03-15T09:00:00Z"
+                    line_items:
+                      - id: li_2
+                        description: "Hourly work"
+                        quantity: 10
+                        unit_price: 15.0
+                        amount: 150.0
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -119,6 +174,25 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Invoice'
+              examples:
+                invoice:
+                  summary: Invoice detail example
+                  value:
+                    id: inv_0001
+                    customer_id: cust_1234
+                    amount: 150.00
+                    currency: USD
+                    status: sent
+                    description: "Consulting services - February"
+                    due_date: "2026-04-30"
+                    created_at: "2026-03-01T10:00:00Z"
+                    updated_at: "2026-03-02T12:00:00Z"
+                    line_items:
+                      - id: li_1
+                        description: "Hourly work"
+                        quantity: 10
+                        unit_price: 15.0
+                        amount: 150.0
         '404':
           $ref: '#/components/responses/NotFound'
         '401':
@@ -141,6 +215,13 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/InvoiceUpdate'
+            examples:
+              update-invoice:
+                summary: Update invoice example
+                value:
+                  amount: 175.00
+                  description: "Adjusted amount after additional work"
+                  status: sent
       responses:
         '200':
           description: Invoice updated successfully
@@ -148,6 +229,25 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Invoice'
+              examples:
+                updated:
+                  summary: Updated invoice
+                  value:
+                    id: inv_0001
+                    customer_id: cust_1234
+                    amount: 175.00
+                    currency: USD
+                    status: sent
+                    description: "Adjusted amount after additional work"
+                    due_date: "2026-04-30"
+                    created_at: "2026-03-01T10:00:00Z"
+                    updated_at: "2026-03-20T15:00:00Z"
+                    line_items:
+                      - id: li_1
+                        description: "Hourly work"
+                        quantity: 11.6667
+                        unit_price: 15.0
+                        amount: 175.0
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -175,6 +275,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                cannot-delete:
+                  summary: Cannot delete invoice example
+                  value:
+                    message: "Invoice cannot be deleted because status is 'sent'"
+                    code: "invoice_not_draft"
+                    details:
+                      invoice_id: inv_0001
         '404':
           $ref: '#/components/responses/NotFound'
         '401':
@@ -231,6 +339,23 @@ paths:
                     type: integer
                   offset:
                     type: integer
+              examples:
+                sample:
+                  summary: A page of payments
+                  value:
+                    payments:
+                      - id: pay_0001
+                        invoice_id: inv_0001
+                        amount: 150.00
+                        currency: USD
+                        status: completed
+                        payment_method: credit_card
+                        transaction_id: txn_abc123
+                        created_at: "2026-03-05T14:00:00Z"
+                        updated_at: "2026-03-05T14:00:00Z"
+                    total: 1
+                    limit: 20
+                    offset: 0
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -246,6 +371,18 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/PaymentCreate'
+            examples:
+              process-payment:
+                summary: Payment processing example
+                value:
+                  invoice_id: inv_0001
+                  amount: 150.00
+                  currency: USD
+                  payment_method: credit_card
+                  payment_details:
+                    card_number: "4111111111111111"
+                    expiry: "12/26"
+                    cvc: "123"
       responses:
         '201':
           description: Payment processed successfully
@@ -253,6 +390,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Payment'
+              examples:
+                processed:
+                  summary: Processed payment
+                  value:
+                    id: pay_0002
+                    invoice_id: inv_0001
+                    amount: 150.00
+                    currency: USD
+                    status: completed
+                    payment_method: credit_card
+                    transaction_id: txn_def456
+                    created_at: "2026-03-15T11:30:00Z"
+                    updated_at: "2026-03-15T11:30:00Z"
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -263,6 +413,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                insufficient-funds:
+                  summary: Insufficient funds example
+                  value:
+                    message: "Payment declined: insufficient funds"
+                    code: "payment_declined"
+                    details:
+                      invoice_id: inv_0001
         '500':
           $ref: '#/components/responses/InternalServerError'
   /customers:
@@ -304,6 +462,26 @@ paths:
                     type: integer
                   offset:
                     type: integer
+              examples:
+                sample:
+                  summary: A page of customers
+                  value:
+                    customers:
+                      - id: cust_1234
+                        name: "Acme Corp"
+                        email: billing@acme.example
+                        phone: "+1-555-0100"
+                        address:
+                          street: "1 Main St"
+                          city: "Metropolis"
+                          state: "NY"
+                          postal_code: "10001"
+                          country: "USA"
+                        created_at: "2025-11-10T08:00:00Z"
+                        updated_at: "2026-01-12T10:00:00Z"
+                    total: 1
+                    limit: 20
+                    offset: 0
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -319,6 +497,19 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/CustomerCreate'
+            examples:
+              create-customer:
+                summary: Create customer example
+                value:
+                  name: "Acme Corp"
+                  email: billing@acme.example
+                  phone: "+1-555-0100"
+                  address:
+                    street: "1 Main St"
+                    city: "Metropolis"
+                    state: "NY"
+                    postal_code: "10001"
+                    country: "USA"
       responses:
         '201':
           description: Customer created successfully
@@ -326,6 +517,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Customer'
+              examples:
+                created:
+                  summary: Created customer
+                  value:
+                    id: cust_1234
+                    name: "Acme Corp"
+                    email: billing@acme.example
+                    phone: "+1-555-0100"
+                    address:
+                      street: "1 Main St"
+                      city: "Metropolis"
+                      state: "NY"
+                      postal_code: "10001"
+                      country: "USA"
+                    created_at: "2025-11-10T08:00:00Z"
+                    updated_at: "2025-11-10T08:00:00Z"
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -421,6 +628,16 @@ components:
           items:
             $ref: '#/components/schemas/LineItemCreate'
           description: List of line items on the invoice
+      example:
+        customer_id: cust_1234
+        amount: 150.00
+        currency: USD
+        description: "Consulting services"
+        due_date: "2026-04-30"
+        line_items:
+          - description: "Hourly work"
+            quantity: 10
+            unit_price: 15.0
     InvoiceUpdate:
       type: object
       properties:
@@ -447,6 +664,10 @@ components:
           items:
             $ref: '#/components/schemas/LineItemCreate'
           description: List of line items on the invoice
+      example:
+        amount: 175.00
+        description: "Adjusted after scope change"
+        status: sent
     LineItem:
       type: object
       required:
@@ -556,6 +777,15 @@ components:
         payment_details:
           type: object
           description: Additional payment details (e.g., card info, bank details)
+      example:
+        invoice_id: inv_0001
+        amount: 150.00
+        currency: USD
+        payment_method: credit_card
+        payment_details:
+          card_number: "4111111111111111"
+          expiry: "12/26"
+          cvc: "123"
     Customer:
       type: object
       required:
@@ -605,6 +835,16 @@ components:
           description: Customer phone number
         address:
           $ref: '#/components/schemas/Address'
+      example:
+        name: "Acme Corp"
+        email: billing@acme.example
+        phone: "+1-555-0100"
+        address:
+          street: "1 Main St"
+          city: "Metropolis"
+          state: "NY"
+          postal_code: "10001"
+          country: "USA"
     Address:
       type: object
       properties:
@@ -637,6 +877,12 @@ components:
         details:
           type: object
           description: Additional error details
+      example:
+        message: "Resource not found"
+        code: "not_found"
+        details:
+          resource: invoice
+          id: inv_9999
   responses:
     BadRequest:
       description: Bad request
@@ -644,24 +890,52 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
+          examples:
+            bad-request:
+              summary: Bad request example
+              value:
+                message: "Invalid request parameters"
+                code: "bad_request"
+                details:
+                  parameter: limit
     Unauthorized:
       description: Unauthorized
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
+          examples:
+            unauthorized:
+              summary: Unauthorized example
+              value:
+                message: "Missing or invalid authentication token"
+                code: "unauthorized"
     NotFound:
       description: Resource not found
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
+          examples:
+            not-found:
+              summary: Not found example
+              value:
+                message: "Invoice not found"
+                code: "not_found"
+                details:
+                  invoice_id: inv_9999
     InternalServerError:
       description: Internal server error
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
+          examples:
+            internal-error:
+              summary: Internal server error example
+              value:
+                message: "Unexpected server error"
+                code: "internal_error"
   securitySchemes:
     BearerAuth:
       type: http
