@@ -4,10 +4,24 @@ info:
   version: 1.0.0
   description: API for managing billing operations including invoices and payments
 servers:
-  - url: https://api.example.com/v1
-    description: Production server
-  - url: https://staging.api.example.com/v1
-    description: Staging server
+  - url: https://api.example.com/{version}
+    description: Production server (versioned)
+    variables:
+      version:
+        default: v1
+        enum:
+          - v1
+          - v2
+        description: API version segment (e.g. v1, v2)
+  - url: https://staging.api.example.com/{version}
+    description: Staging server (versioned)
+    variables:
+      version:
+        default: v1
+        enum:
+          - v1
+          - v2
+        description: API version segment (e.g. v1, v2)
 paths:
   /invoices:
     get:
@@ -319,6 +333,17 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 components:
+  parameters:
+    ApiVersionHeader:
+      name: X-API-Version
+      in: header
+      description: Optional header to select the API version. When omitted the server default version is used.
+      schema:
+        type: string
+        enum:
+          - v1
+          - v2
+        default: v1
   schemas:
     Invoice:
       type: object
